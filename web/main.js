@@ -130,7 +130,7 @@ const TIMES = {
 };
 const TIME_ORDER = ['day', 'golden', 'night'];
 const LAMP_SCALE = { day: 0.0015, golden: 0.0015, night: 0.0025 };   // glTF W -> candela, see load
-let timeName = 'day', lampsOn = false, postOn = !TOUCH;   // post effects start off on phones
+let timeName = 'day', lampsOn = false, postOn = true;
 const lamps = [];               // { light, base, pos } - the glTF lights, kept hidden
 const LAMP_POOL = 8;            // only the nearest lamps really shine (see updateLampPool)
 const glowMats = new Map();     // emissive material -> base emissiveIntensity
