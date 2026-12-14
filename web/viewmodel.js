@@ -8,6 +8,7 @@ import * as THREE from 'three';
 
 const SKIN = 0xd9a27e, SLEEVE = 0x2a9d8f;   // guest palette (party.js)
 const RAISE_TIME = 0.32;   // seconds to draw or holster
+const FIT_ASPECT = 1.2;    // narrower screens get the arm fitted (see resize)
 
 // rest pose of a raised rig in the viewmodel camera (camera looks down -z)
 const UP_POS = new THREE.Vector3(0.2, -0.13, -0.5);
@@ -175,12 +176,33 @@ export function createViewmodel() {
     }
   }
 
+  // Narrow (portrait) screens: a plain 55° vertical FOV would crop the arm off the right
+  // edge. Below FIT_ASPECT, project as if the screen were FIT_ASPECT wide (the arm keeps
+  // its place across the width), then shrink the image vertically by aspect / FIT_ASPECT
+  // toward the bottom edge, so it keeps its proportions and sits bottom-right.
+  // Wider screens (every desktop window) are untouched.
+  function resize() {
+    const a = innerWidth / innerHeight;
+    camera.aspect = Math.max(a, FIT_ASPECT);
+    camera.updateProjectionMatrix();
+    if (a < FIT_ASPECT) {
+      const k = a / FIT_ASPECT;
+      camera.projectionMatrix.premultiply(new THREE.Matrix4().set(
+        1, 0, 0, 0,
+        0, k, 0, k - 1,
+        0, 0, 1, 0,
+        0, 0, 0, 1));
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
+  }
+  resize();
+
   return {
     scene, camera, update,
     toggle() { out = !out; },
     get visible() { return t > 0; },
     get out() { return out; },
     get held() { return held; },
-    resize() { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); },
+    resize,
   };
 }
