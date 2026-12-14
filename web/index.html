@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>House walkthrough</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #b9d3e6;
+    font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: #fff; }
+  canvas { display: block; }
+  #hud { position: fixed; top: 12px; left: 12px; padding: 8px 12px; border-radius: 8px;
+    background: rgba(20, 22, 26, .62); pointer-events: none; min-width: 190px; }
+  #hud .room { font-size: 18px; font-weight: 600; }
+  #hud .sub { opacity: .75; font-size: 12px; }
+  #hud .designs { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.2); font-size: 12px; }
+  #hud .opt { opacity: .6; padding: 1px 0; }
+  #hud .opt.on { opacity: 1; font-weight: 600; color: #ffd98a; }
+  #hud kbd { font-size: 10px; padding: 0 3px; }
+  #hint { position: fixed; bottom: 14px; left: 50%; transform: translateX(-50%); padding: 6px 12px;
+    border-radius: 6px; background: rgba(20, 22, 26, .62); pointer-events: none; display: none; }
+  #crosshair { position: fixed; top: 50%; left: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+    border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 0 2px #000; pointer-events: none; }
+  #blocker { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(15, 18, 24, .55); cursor: pointer; }
+  #panel { max-width: 460px; padding: 22px 26px; border-radius: 12px; background: rgba(20, 22, 26, .88); }
+  #panel h1 { margin: 0 0 14px; font-size: 22px; }
+  #panel table { border-collapse: collapse; width: 100%; }
+  #panel td { padding: 3px 0; vertical-align: top; }
+  #panel td:first-child { width: 120px; opacity: .7; }
+  kbd { display: inline-block; padding: 0 5px; border: 1px solid rgba(255,255,255,.35); border-radius: 4px;
+    font: 12px ui-monospace, Menlo, monospace; }
+  #status { margin-top: 14px; font-weight: 600; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div id="hud"><div class="room">Loading…</div><div class="sub"></div></div>
+<div id="crosshair"></div>
+<div id="hint"></div>
+<div id="blocker">
+  <div id="panel">
+    <h1>House walkthrough</h1>
+    <table>
+      <tr><td>Move</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows, mouse to look</td></tr>
+      <tr><td>Walk</td><td>hold <kbd>Shift</kbd> (you run by default)</td></tr>
+      <tr><td>Jump</td><td><kbd>Space</kbd></td></tr>
+      <tr><td>Doors</td><td><kbd>E</kbd> open / close the nearest door: front, kitchen, pantry, garden (both leaves) or garage</td></tr>
+      <tr><td>Door style</td><td><kbd>Right-click</kbd> the kitchen door to cycle its styles (white, black-framed glass: clear, loft, French grid, frosted, over a panel)</td></tr>
+      <tr><td>Teleport</td><td><kbd>1</kbd> street <kbd>2</kbd> kitchen <kbd>3</kbd> living room <kbd>4</kbd> top floor <kbd>5</kbd> roof <kbd>6</kbd> patio</td></tr>
+      <tr><td>Fly</td><td><kbd>F</kbd> toggle (no walls), <kbd>Space</kbd>/<kbd>C</kbd> up / down</td></tr>
+      <tr><td>Light</td><td><kbd>T</kbd> day / golden hour / night, <kbd>L</kbd> lamps on / off, <kbd>G</kbd> effects on / off (faster)</td></tr>
+      <tr><td>Designs</td><td><kbd>Shift</kbd>+<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>… switch between design options of the room you are in (the kitchen)</td></tr>
+      <tr><td>Beer</td><td><kbd>B</kbd> arm with a beer in / out (it swaps for a wrench in the garage)</td></tr>
+      <tr><td>Party</td><td><kbd>U</kbd> party in the kitchen on / off (guests, disco lights, music)</td></tr>
+      <tr><td>Cutaway</td><td><kbd>X</kbd> hide floors above you</td></tr>
+      <tr><td>Pause</td><td><kbd>Esc</kbd></td></tr>
+    </table>
+    <div id="status">Loading model…</div>
+  </div>
+</div>
+<script type="module" src="./main.js?v=11"></script>
+</body>
+</html>
