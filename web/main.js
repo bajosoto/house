@@ -11,9 +11,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createViewmodel } from './viewmodel.js?v=f931fc0';
-import { createParty } from './party.js?v=f931fc0';
-import { createTouch } from './touch.js?v=f931fc0';
+import { createViewmodel } from './viewmodel.js?v=53bff8c';
+import { createParty } from './party.js?v=53bff8c';
+import { createTouch } from './touch.js?v=53bff8c';
 
 // phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');

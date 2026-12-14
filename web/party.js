@@ -14,7 +14,8 @@ const BPM = 124;
 const CROWD = { 'A.0.5': 9, 'A.1.2': 12, 'tuin': 7, 'A.0.4': 4, 'A.2.3': 3, 'A.2.5': 3, 'A.2.2': 2, 'A.2.6': 1, 'A.2.4': 1 };
 const BALL_MIN_GUESTS = 3;                                     // rooms this busy get a disco ball
 const WALL_MARGIN = 0.42;                                      // keep spots off walls and doorways
-const BODY_R = 0.3;                                            // player keeps this far + own radius
+const BODY_R = 0.08;                                           // player keeps this far + own radius (guests
+                                                               // stand 0.75 apart, so you can always pass)
 
 const SKINS = [0xf1c7a5, 0xd9a27e, 0xb07850, 0x8a5a3a, 0x5c3a24, 0xe8b894];
 const SHIRTS = [0xe63946, 0x2a9d8f, 0xf4a261, 0x457b9d, 0x9b5de5, 0xf15bb5, 0x00bbf9, 0xfee440, 0x06d6a0, 0xffffff, 0x222222];
