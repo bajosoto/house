@@ -13,6 +13,10 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { createViewmodel } from './viewmodel.js';
 import { createParty } from './party.js';
+import { createTouch } from './touch.js';
+
+// phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
+const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
 
 const MODEL = '../out/house.glb';
 const ROOMS = '../out/rooms.json';
@@ -26,7 +30,7 @@ const RAY_HEIGHTS = [0.45, 1.0, 1.6];
 
 // ------------------------------------------------------------------ renderer / scene
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' });
-const PIXEL_RATIO = Math.min(devicePixelRatio, 1.5);   // post effects are per pixel: cap for speed
+const PIXEL_RATIO = Math.min(devicePixelRatio, TOUCH ? 1 : 1.5);   // post effects are per pixel: cap for speed
 renderer.setPixelRatio(PIXEL_RATIO);
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
@@ -105,7 +109,7 @@ const sun = new THREE.DirectionalLight(0xfff1dc, 3);
 const SUN_TARGET = new THREE.Vector3(2.8, 0, -5.4);
 sun.target.position.copy(SUN_TARGET);
 sun.castShadow = true;
-sun.shadow.mapSize.set(4096, 4096);
+sun.shadow.mapSize.setScalar(TOUCH ? 2048 : 4096);
 Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 80 });
 sun.shadow.bias = -0.0003;
 sun.shadow.normalBias = 0.025;
@@ -126,7 +130,7 @@ const TIMES = {
 };
 const TIME_ORDER = ['day', 'golden', 'night'];
 const LAMP_SCALE = { day: 0.0015, golden: 0.0015, night: 0.0025 };   // glTF W -> candela, see load
-let timeName = 'day', lampsOn = false, postOn = true;
+let timeName = 'day', lampsOn = false, postOn = !TOUCH;   // post effects start off on phones
 const lamps = [];               // { light, base, pos } - the glTF lights, kept hidden
 const LAMP_POOL = 8;            // only the nearest lamps really shine (see updateLampPool)
 const glowMats = new Map();     // emissive material -> base emissiveIntensity
@@ -448,7 +452,7 @@ Promise.all([
 
   teleport(1);
   shadowsDirty();
-  status.textContent = 'Click to start';
+  status.textContent = TOUCH ? '' : 'Click to start';
 }).catch(err => {
   status.textContent = `Could not load ${MODEL}. Build it first: blender -b -P blender/build_house.py`;
   console.error(err);
@@ -516,32 +520,51 @@ function variantGroupHere() {
 }
 
 // ------------------------------------------------------------------ input
-blocker.addEventListener('click', () => controls.lock());
+// desktop: pointer lock (mouse look); touch: the menu's Play button starts, ☰ pauses
+let touchPlaying = false;
+const playing = () => (TOUCH ? touchPlaying : controls.isLocked);
+if (!TOUCH) blocker.addEventListener('click', () => controls.lock());
 controls.addEventListener('lock', () => (blocker.style.display = 'none'));
 addEventListener('contextmenu', e => e.preventDefault());
 addEventListener('mousedown', e => { if (e.button === 2 && controls.isLocked) cycleDoorStyle(); });
 controls.addEventListener('unlock', () => (blocker.style.display = 'flex'));
 
-addEventListener('keydown', e => {
-  keys.add(e.code);
-  if (e.repeat) return;
-  const digit = e.code.match(/^Digit([1-9])$/);
-  if (digit && e.shiftKey) {
+// one key press, from the keyboard or a touch button (key = e.key, for the teleport digits)
+function pressKey(code, key = '', shiftKey = false) {
+  keys.add(code);
+  const digit = code.match(/^Digit([1-9])$/);
+  if (digit && shiftKey) {
     const g = variantGroupHere();
     if (g) setVariant(g, Number(digit[1]) - 1);
-  } else if (SPAWNS[e.key]) teleport(Number(e.key));
-  if (e.code === 'KeyF') { fly = !fly; vel.set(0, 0, 0); }
-  if (e.code === 'Space' && !fly && grounded) { vel.y = JUMP; grounded = false; }
-  if (e.code === 'KeyE') toggleNearestDoor();
-  if (e.code === 'KeyX') cutaway = !cutaway;
-  if (e.code === 'KeyT') applyTime(TIME_ORDER[(TIME_ORDER.indexOf(timeName) + 1) % TIME_ORDER.length]);
-  if (e.code === 'KeyL') setLamps(!lampsOn);
-  if (e.code === 'KeyG') postOn = !postOn;
-  if (e.code === 'KeyB') vm.toggle();
-  if (e.code === 'KeyU') party.toggle(feet, JSON.stringify(design));
+  } else if (SPAWNS[key]) teleport(Number(key));
+  if (code === 'KeyF') { fly = !fly; vel.set(0, 0, 0); }
+  if (code === 'Space' && !fly && grounded) { vel.y = JUMP; grounded = false; }
+  if (code === 'KeyE') toggleNearestDoor();
+  if (code === 'KeyX') cutaway = !cutaway;
+  if (code === 'KeyT') applyTime(TIME_ORDER[(TIME_ORDER.indexOf(timeName) + 1) % TIME_ORDER.length]);
+  if (code === 'KeyL') setLamps(!lampsOn);
+  if (code === 'KeyG') postOn = !postOn;
+  if (code === 'KeyB') vm.toggle();
+  if (code === 'KeyU') party.toggle(feet, JSON.stringify(design));
+}
+addEventListener('keydown', e => {
+  if (e.repeat) { keys.add(e.code); return; }
+  pressKey(e.code, e.key, e.shiftKey);
 });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
+
+const touch = TOUCH ? createTouch({
+  spawns: SPAWNS,
+  press: pressKey,
+  release: code => keys.delete(code),
+  resume() { touchPlaying = true; blocker.style.display = 'none'; document.body.classList.remove('paused'); },
+  pause() { touchPlaying = false; keys.clear(); touch.reset(); blocker.style.display = 'flex'; document.body.classList.add('paused'); },
+  door: () => toggleNearestDoor(),
+  style: () => cycleDoorStyle(),
+  design(i) { const g = variantGroupHere(); if (g) setVariant(g, i); },
+  state: () => ({ time: timeName, lamps: lampsOn, post: postOn, cutaway, fly, beer: vm.visible, party: party.on }),
+}) : null;
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
@@ -613,6 +636,12 @@ function update(dt) {
   if (keys.has('ArrowLeft')) camera.rotation.y += 1.8 * dt;
   if (keys.has('ArrowRight')) camera.rotation.y -= 1.8 * dt;
 
+  if (touch) {
+    const [dyaw, dpitch] = touch.takeLook();
+    camera.rotation.y += dyaw;
+    camera.rotation.x = THREE.MathUtils.clamp(camera.rotation.x + dpitch, -1.45, 1.45);
+  }
+
   const fwd = new THREE.Vector3(-Math.sin(camera.rotation.y), 0, -Math.cos(camera.rotation.y));
   const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
   const move = new THREE.Vector3();
@@ -623,6 +652,11 @@ function update(dt) {
   if (move.lengthSq()) move.normalize();
   const shift = keys.has('ShiftLeft') || keys.has('ShiftRight');   // run by default, Shift walks
   const speed = fly ? FLY * (shift ? 1 : 2.5) : (shift ? WALK : RUN);
+  // the touch stick: its tilt sets the speed (a little = walk, all the way = run)
+  if (touch && !move.lengthSq() && (touch.stick.x || touch.stick.y)) {
+    move.addScaledVector(fwd, touch.stick.y).addScaledVector(right, touch.stick.x);
+    if (move.length() > 1) move.normalize();
+  }
   move.multiplyScalar(speed * dt);
 
   if (fly) {
@@ -706,14 +740,23 @@ function updateHud(dt) {
   const d = nearestDoor();
   hint.style.display = d ? 'block' : 'none';
   // key icons as in the start menu; the label stays on the door object (d.label) for debugging
-  if (d) hint.innerHTML = `<kbd>E</kbd> ${d.open ? 'close' : 'open'}` + (d.styles ? ' · <kbd>Right-click</kbd> style' : '');
+  // touch: tappable buttons instead (only rewritten when they change, so a tap isn't lost)
+  const html = !d ? '' : touch
+    ? `<button data-act="door">${d.open ? 'Close' : 'Open'}</button>` + (d.styles ? '<button data-act="style">Style</button>' : '')
+    : `<kbd>E</kbd> ${d.open ? 'close' : 'open'}` + (d.styles ? ' · <kbd>Right-click</kbd> style' : '');
+  if (hint.dataset.html !== html) { hint.innerHTML = html; hint.dataset.html = html; }
+  touch?.frame({ fly });
 }
 
 function designHud() {
   const r = currentRoom();
   const g = Object.keys(rooms?.variants ?? {}).find(k => variantNodes[k] && r && rooms.variants[k].rooms.includes(r.id));
   if (!g) return '';
-  const items = rooms.variants[g].names.map((n, i) =>
+  const names = rooms.variants[g].names;
+  // touch: short numbered chips to tap, with the chosen design's full name above them
+  if (touch) return `<div class="sub dname">${names[design[g]] ?? ''}</div><div class="designs">` +
+    names.map((n, i) => `<div class="opt${i === design[g] ? ' on' : ''}" data-design="${i}">${i || 'Now'}</div>`).join('') + '</div>';
+  const items = names.map((n, i) =>
     `<div class="opt${i === design[g] ? ' on' : ''}"><kbd>Shift</kbd>+<kbd>${i + 1}</kbd> ${n}</div>`);
   return `<div class="designs">${items.join('')}</div>`;
 }
@@ -737,7 +780,7 @@ renderer.setAnimationLoop(() => {
   if (collidables.length) {
     update(dt);
     party.collide(feet, RADIUS);
-    party.update(dt, { player: camera.position, designSig: JSON.stringify(design), paused: !controls.isLocked });
+    party.update(dt, { player: camera.position, designSig: JSON.stringify(design), paused: !playing() });
     applyCutaway();
     updateLampPool();
     if (night.visible) { night.position.copy(camera.position); night.updateMatrixWorld(); moon.lookAt(camera.position); }
@@ -761,4 +804,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // handy for debugging from the console
-window.walk = { vm, party, setVariant, design, variantNodes, doorStyles, setDoorStyle, cycleDoorStyle, feet, teleport, applyTime, setLamps, ao, bloom, sun, scene, renderer, doors, camera, clearance, headroom, groundBelow, collidables, get fly() { return fly; } };
+window.walk = { touch, vm, party, setVariant, design, variantNodes, doorStyles, setDoorStyle, cycleDoorStyle, feet, teleport, applyTime, setLamps, ao, bloom, sun, scene, renderer, doors, camera, clearance, headroom, groundBelow, collidables, get fly() { return fly; } };

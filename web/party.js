@@ -254,7 +254,7 @@ export function createParty(scene, getCollidables, getRooms) {
 
   const music = createMusic();
   let on = false, guests = [], hubs = [], sig = '', spawned = false;
-  for (const ev of ['keydown', 'mousedown']) addEventListener(ev, () => on && music.wake(), true);
+  for (const ev of ['keydown', 'mousedown', 'pointerdown']) addEventListener(ev, () => on && music.wake(), true);
   document.addEventListener('pointerlockchange', () => on && music.wake());
   const rays = new THREE.Raycaster();
   const DOWN = new THREE.Vector3(0, -1, 0);
