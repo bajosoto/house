@@ -335,6 +335,17 @@
   }
  ],
  "variants": {
+  "garden": {
+   "rooms": [
+    "tuin"
+   ],
+   "names": [
+    "Current",
+    "Glass veranda",
+    "Garden pavilion",
+    "Gravel + pergola"
+   ]
+  },
   "kitchen": {
    "rooms": [
     "A.0.5"

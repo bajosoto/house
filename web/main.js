@@ -11,9 +11,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createViewmodel } from './viewmodel.js?v=2326003';
-import { createParty } from './party.js?v=2326003';
-import { createTouch } from './touch.js?v=2326003';
+import { createViewmodel } from './viewmodel.js?v=ddc16fd';
+import { createParty } from './party.js?v=ddc16fd';
+import { createTouch } from './touch.js?v=ddc16fd';
 
 // phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -319,7 +319,7 @@ const SPAWNS = {
   3: { b: [1.6, 1.4, 2.7], yaw: 0, label: 'living room' },
   4: { b: [3.2, 5.0, 5.4], yaw: Math.PI, label: 'top floor' },
   5: { b: [2.8, 2.0, 8.05], yaw: 0, label: 'roof' },
-  6: { b: [2.8, 14.6, 0], yaw: Math.PI, label: 'patio' },
+  6: { b: [4.1, 11.6, 0], yaw: 0.45, label: 'patio' },   // out of the garden doors, clear in every design
 };
 function teleport(n) {
   const s = SPAWNS[n];
