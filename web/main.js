@@ -11,9 +11,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createViewmodel } from './viewmodel.js?v=40d5aff';
-import { createParty } from './party.js?v=40d5aff';
-import { createTouch } from './touch.js?v=40d5aff';
+import { createViewmodel } from './viewmodel.js?v=daaec37';
+import { createParty } from './party.js?v=daaec37';
+import { createTouch } from './touch.js?v=daaec37';
 
 // phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -345,6 +345,15 @@ Promise.all([
       o.material.depthWrite = false;
       o.material.envMapIntensity = 1.5;
       if (!/frosted/.test(o.material.name)) o.material.roughness = 0.05;
+      // clear glass: Blender's pale-blue base at 20-35% opacity lays a lit grey film over
+      // everything behind it (desaturated, "black and white"). Real glass has almost no
+      // diffuse colour: a near-black tint at low opacity lets the colours through and
+      // leaves the env reflections to show the pane
+      const m = o.material;
+      if (/glass|acrylic/.test(m.name) && !/frosted/.test(m.name) && m.opacity <= 0.4) {
+        m.color.setRGB(0.02, 0.035, 0.04);
+        m.opacity = 0.15;
+      }
     }
     o.material.side = THREE.DoubleSide;   // walls are cut open in places; also lets rays hit from inside
     o.castShadow = !glass;
