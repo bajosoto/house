@@ -520,7 +520,7 @@ function variantGroupHere() {
 }
 
 // ------------------------------------------------------------------ input
-// desktop: pointer lock (mouse look); touch: the menu's Play button starts, ☰ pauses
+// desktop: pointer lock (mouse look); touch: a tap outside the menu starts, ☰ pauses
 let touchPlaying = false;
 const playing = () => (TOUCH ? touchPlaying : controls.isLocked);
 if (!TOUCH) blocker.addEventListener('click', () => controls.lock());

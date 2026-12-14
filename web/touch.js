@@ -26,7 +26,6 @@ export function createTouch(api) {
   panel.querySelector('table').remove();
   const menu = el('div', 'tmenu-grid');
   menu.innerHTML = `
-    <button class="play" data-act="play">Play</button>
     <div class="row">${Object.entries(api.spawns).map(([n, s]) => `<button data-tp="${n}">${s.label}</button>`).join('')}</div>
     <div class="row">
       <button data-key="KeyT">Time</button><button data-key="KeyL">Lamps</button>
@@ -48,14 +47,15 @@ export function createTouch(api) {
   menu.addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.act === 'play') api.resume();
-    else if (b.dataset.tp) { api.press(`Digit${b.dataset.tp}`, b.dataset.tp); api.resume(); }
+    if (b.dataset.tp) { api.press(`Digit${b.dataset.tp}`, b.dataset.tp); api.resume(); }
     else if (b.dataset.key) { api.press(b.dataset.key); api.release(b.dataset.key); }
     flags();
   });
   flags();
 
   menuBtn.addEventListener('click', () => { api.pause(); flags(); });
+  // a tap outside the panel closes the menu and starts / resumes
+  document.querySelector('#blocker').addEventListener('click', e => { if (!e.target.closest('#panel')) api.resume(); });
 
   // hold buttons: they act like holding the key (Space jumps, and in fly mode rises; C sinks)
   hold(jump, 'Space');
