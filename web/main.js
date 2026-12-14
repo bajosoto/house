@@ -703,8 +703,8 @@ function updateHud(dt) {
     designHud();
   const d = nearestDoor();
   hint.style.display = d ? 'block' : 'none';
-  if (d) hint.textContent = `E: ${d.open ? 'close' : 'open'} ${d.label}` +
-    (d.styles ? ` · Right-click: style (${doorStyles[d.styles].names[doorStyles[d.styles].idx]})` : '');
+  // key icons as in the start menu; the label stays on the door object (d.label) for debugging
+  if (d) hint.innerHTML = `<kbd>E</kbd> ${d.open ? 'close' : 'open'}` + (d.styles ? ' · <kbd>Right-click</kbd> style' : '');
 }
 
 function designHud() {
