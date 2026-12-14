@@ -1,7 +1,7 @@
 // Touch controls for phones and tablets (on when the main pointer is coarse, or with ?touch).
 // Twin-stick layout: a floating joystick on the left half moves you (a little = walk, all the
 // way = run), dragging on the right half looks around. Buttons: jump (fly: up), down (fly only),
-// ☰ for the menu. Near a door the hint turns into Open / Style buttons; the design chips in the
+// ☰ for the menu. Aiming at a door, the hint turns into Open / Style buttons; the design chips in the
 // HUD are tappable. The menu replaces the key list with buttons that do what the keys do.
 //
 // main.js passes an `api`; joystick and look are read each frame through stick / takeLook().

@@ -11,9 +11,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createViewmodel } from './viewmodel.js?v=daaec37';
-import { createParty } from './party.js?v=daaec37';
-import { createTouch } from './touch.js?v=daaec37';
+import { createViewmodel } from './viewmodel.js?v=161f9fb';
+import { createParty } from './party.js?v=161f9fb';
+import { createTouch } from './touch.js?v=161f9fb';
 
 // phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -434,6 +434,15 @@ Promise.all([
     st.names[Number(k)] = o.userData.doorstyle_name ?? `Style ${Number(k) + 1}`;
     st.nodes.push({ node: o, k: Number(k) });
   });
+  // aiming: every mesh that moves with a leaf maps to its door; the handles (or, for doors
+  // without one, the leaf itself) glow while the crosshair is on the door
+  for (const d of doors) {
+    const parts = [];
+    d.pivot.traverse(o => { if (o.isMesh) { doorOfMesh.set(o, d); parts.push(o); } });
+    const handles = parts.filter(o => /_handle$/.test(o.name));
+    d.handleGlow = handles.length > 0;
+    d.glowParts = handles.length ? handles : parts.filter(o => !/_glass$|garage_door_panel/.test(o.name));
+  }
   for (const [leaf, st] of Object.entries(doorStyles)) {
     const d = doors.find(x => x.key === leaf);
     if (d) d.styles = leaf;
@@ -481,15 +490,15 @@ function setDoorStyle(leaf, k, refresh = true) {
   if (refresh) { refreshCollidables(); hudTimer = 0; }
 }
 
-// right-click: the next style of the door you are looking at (or, failing that, the nearest)
+// right-click: the next style of the door you are looking at
 function cycleDoorStyle() {
   ray.set(camera.getWorldPosition(new THREE.Vector3()), camera.getWorldDirection(new THREE.Vector3()));
   ray.far = 4;
   let leaf = null;
   for (let o = ray.intersectObjects(collidables, false)[0]?.object; o && !leaf; o = o.parent)
     leaf = o.userData.doorstyle?.split(':')[0] ?? null;
-  leaf ??= nearestDoor()?.styles ?? null;
   ray.far = Infinity;
+  leaf ??= aimed?.styles ?? null;
   const st = doorStyles[leaf];
   if (st) setDoorStyle(leaf, (st.idx + 1) % st.names.length);
 }
@@ -548,7 +557,7 @@ function pressKey(code, key = '', shiftKey = false) {
   } else if (SPAWNS[key]) teleport(Number(key));
   if (code === 'KeyF') { fly = !fly; vel.set(0, 0, 0); }
   if (code === 'Space' && !fly && grounded) { vel.y = JUMP; grounded = false; }
-  if (code === 'KeyE') toggleNearestDoor();
+  if (code === 'KeyE') toggleAimedDoor();
   if (code === 'KeyX') cutaway = !cutaway;
   if (code === 'KeyT') applyTime(TIME_ORDER[(TIME_ORDER.indexOf(timeName) + 1) % TIME_ORDER.length]);
   if (code === 'KeyL') setLamps(!lampsOn);
@@ -569,7 +578,7 @@ const touch = TOUCH ? createTouch({
   release: code => keys.delete(code),
   resume() { touchPlaying = true; blocker.style.display = 'none'; document.body.classList.remove('paused'); },
   pause() { touchPlaying = false; keys.clear(); touch.reset(); blocker.style.display = 'flex'; document.body.classList.add('paused'); },
-  door: () => toggleNearestDoor(),
+  door: () => toggleAimedDoor(),
   style: () => cycleDoorStyle(),
   design(i) { const g = variantGroupHere(); if (g) setVariant(g, i); },
   state: () => ({ time: timeName, lamps: lampsOn, post: postOn, cutaway, fly, beer: vm.visible, party: party.on }),
@@ -582,16 +591,58 @@ addEventListener('resize', () => {
   vm.resize();
 });
 
-function nearestDoor(maxDist = 2.6) {
-  let best = null, bestD = maxDist;
-  for (const d of doors) {
-    const dist = Math.hypot(d.center.x - feet.x, d.center.z - feet.z);
-    if (dist < bestD && Math.abs(d.center.y - feet.y) < 1.5) { best = d; bestD = dist; }
+// ------------------------------------------------------------------ doors: aim + highlight
+// the door under the crosshair (first thing the view ray hits, within reach) is the one E
+// opens and right-click restyles; its handle glows white while you look at it
+const REACH = 2.6;          // m from the eye
+const doorOfMesh = new Map();   // mesh -> door (leaf, glass, handle, all styles)
+let aimed = null;           // door under the crosshair
+let glowing = null;         // door whose parts wear the glow material
+let glowT = 0;
+
+function doorAt(o) {
+  for (; o; o = o.parent) {
+    const d = doorOfMesh.get(o);
+    if (d) return d;
+    const leaf = o.userData.doorstyle?.split(':')[0];   // a styled lining counts as its door
+    if (leaf) return doors.find(x => x.key === leaf) ?? null;
   }
-  return best;
+  return null;
 }
-function toggleNearestDoor() {
-  const d = nearestDoor();
+function aimedDoor() {
+  ray.set(camera.getWorldPosition(new THREE.Vector3()), camera.getWorldDirection(new THREE.Vector3()));
+  ray.far = REACH;
+  const hit = ray.intersectObjects(collidables, false).find(h => h.object.visible || h.object.userData.collider);
+  ray.far = Infinity;
+  return hit ? doorAt(hit.object) : null;
+}
+function setGlow(d) {
+  if (glowing === d) return;
+  if (glowing) for (const o of glowing.glowParts) if (o.userData.baseMat) o.material = o.userData.baseMat;
+  glowing = d;
+  if (!d) return;
+  for (const o of d.glowParts) {
+    if (!o.userData.glowMat) {
+      o.userData.baseMat = o.material;
+      const m = o.material.clone();
+      if (m.emissive) m.emissive.set(0xffffff);
+      o.userData.glowMat = m;
+    }
+    o.material = o.userData.glowMat;
+  }
+}
+function updateAim(dt) {
+  aimed = playing() ? aimedDoor() : null;
+  setGlow(aimed);
+  if (!glowing) return;
+  // a soft pulse; handles glow past the bloom threshold, a whole leaf only brightens a little
+  glowT += dt;
+  const k = 0.75 + 0.25 * Math.sin(glowT * 5);
+  for (const o of glowing.glowParts) o.material.emissiveIntensity = (glowing.handleGlow ? 3 : 0.3) * k;
+}
+
+function toggleAimedDoor() {
+  const d = aimed ?? aimedDoor();
   if (!d) return;
   const open = !d.open;
   // both leaves of a pair: same wall, leaves touching (not just any door in that wall)
@@ -746,7 +797,7 @@ function updateHud(dt) {
   hud.innerHTML = `<div class="room">${a}</div><div class="sub">${b}</div>` +
     `<div class="sub">${pos}${fly ? ' · FLY' : ''}${cutaway ? ' · CUTAWAY' : ''}${party.on ? ' · PARTY' : ''} · ${timeName}${lampsOn ? ', lamps on' : ''}</div>` +
     designHud();
-  const d = nearestDoor();
+  const d = aimed;
   hint.style.display = d ? 'block' : 'none';
   // key icons as in the start menu; the label stays on the door object (d.label) for debugging
   // touch: tappable buttons instead (only rewritten when they change, so a tap isn't lost)
@@ -793,6 +844,7 @@ renderer.setAnimationLoop(() => {
     applyCutaway();
     updateLampPool();
     if (night.visible) { night.position.copy(camera.position); night.updateMatrixWorld(); moon.lookAt(camera.position); }
+    updateAim(dt);
     updateHud(dt);
   }
   const speed = Math.hypot(feet.x - lastFeet.x, feet.z - lastFeet.z) / Math.max(dt, 1e-4);
@@ -813,4 +865,4 @@ renderer.setAnimationLoop(() => {
 });
 
 // handy for debugging from the console
-window.walk = { touch, vm, party, setVariant, design, variantNodes, doorStyles, setDoorStyle, cycleDoorStyle, feet, teleport, applyTime, setLamps, ao, bloom, sun, scene, renderer, doors, camera, clearance, headroom, groundBelow, collidables, get fly() { return fly; } };
+window.walk = { touch, vm, party, aimedDoor, setGlow, get aimed() { return aimed; }, setVariant, design, variantNodes, doorStyles, setDoorStyle, cycleDoorStyle, feet, teleport, applyTime, setLamps, ao, bloom, sun, scene, renderer, doors, camera, clearance, headroom, groundBelow, collidables, get fly() { return fly; } };
