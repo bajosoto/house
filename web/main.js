@@ -430,6 +430,8 @@ Promise.all([
   const roll = doors.find(d => d.kind === 'roll' && /front/.test(d.wall));
   if (roll) [...house.children].filter(o => /garage_door_panel/.test(o.name)).forEach(o => roll.pivot.attach(o));
   house.traverse(o => o.isMesh && solids.push(o));
+  // collider-only walls (the vide railing): rays still hit them (three ignores visibility)
+  scene.traverse(o => { for (let p = o; p; p = p.parent) if (p.userData.collider) { o.userData.collider = true; o.visible = false; break; } });
   solids.push(...ground);
   for (const n of scene.children) if (n !== house && n.userData.neighbour) n.traverse(o => o.isMesh && solids.push(o));
 
@@ -720,7 +722,7 @@ function applyCutaway() {
   // hide everything that starts above your head (slabs, walls of the floors above)
   const limit = feet.y + 2.0;
   scene.traverse(o => {
-    if (!o.isMesh || ground.includes(o) || o.userData.sky) return;
+    if (!o.isMesh || ground.includes(o) || o.userData.sky || o.userData.collider) return;
     if (o.userData.minY === undefined) o.userData.minY = new THREE.Box3().setFromObject(o).min.y;
     const v = !o.userData.varOff && !o.userData.styleOff && (!cutaway || o.userData.minY < limit);
     if (o.visible !== v) { o.visible = v; shadowsDirty(); }
