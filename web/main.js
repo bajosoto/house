@@ -390,18 +390,27 @@ Promise.all([
     if (!leaves.has(key)) leaves.set(key, { wall: m[1], kind: m[2] === 'garage' ? 'roll' : 'swing', right: m[3] === 'R', meshes: [] });
     leaves.get(key).meshes.push(o);
   }
-  const DOOR_LABELS = { GF_core_rear_doorR0: 'kitchen door', GF_core_rear_doorR1: 'pantry door' };
+  // interior leaves carry door_along / door_into / door_label (glTF extras, set in
+  // build_house.interior_door): the hinge edge runs across a wall along x or along y, and
+  // the leaf swings toward door_into (a plan direction; default +y, into the house/kitchen)
   const DOOR_SWING = { GF_core_rear_doorR1: 80 };   // degrees; the pantry door stops on the kitchen radiator
+  const INTO = { '+x': [1, 0], '-x': [-1, 0], '+y': [0, -1], '-y': [0, 1] };   // plan -> three (x, z)
   for (const [key, l] of leaves) {
     const box = new THREE.Box3();
     l.meshes.forEach(o => box.expandByObject(o));
+    const ud = l.meshes.find(o => o.userData.door_into)?.userData ?? {};
     const pivot = new THREE.Group();
-    pivot.position.set(l.right ? box.max.x : box.min.x, box.min.y, (box.min.z + box.max.z) / 2);
+    const mid = box.getCenter(new THREE.Vector3());
+    if (ud.door_along === 'y') pivot.position.set(mid.x, box.min.y, l.right ? box.min.z : box.max.z);   // plan high y = three low z
+    else pivot.position.set(l.right ? box.max.x : box.min.x, box.min.y, mid.z);
+    // +rotation.y turns (x, z) toward (z, -x): pick the sign that sends the leaf toward door_into
+    const [nx, nz] = INTO[ud.door_into ?? '+y'];
+    const sign = ((mid.z - pivot.position.z) * nx - (mid.x - pivot.position.x) * nz) >= 0 ? 1 : -1;
     house.add(pivot);
     l.meshes.forEach(o => pivot.attach(o));
-    const label = DOOR_LABELS[key] ?? (l.kind === 'roll' ? 'garage door' : /rear/.test(l.wall) ? 'garden doors' : 'front door');
-    doors.push({ key, pivot, kind: l.kind, wall: l.wall, sign: l.right ? -1 : 1, label, open: false, t: 0, box, swing: (DOOR_SWING[key] ?? 90) * Math.PI / 180,
-                 height: box.max.y - box.min.y, center: box.getCenter(new THREE.Vector3()) });
+    const label = ud.door_label ?? (l.kind === 'roll' ? 'garage door' : /rear/.test(l.wall) ? 'garden doors' : 'front door');
+    doors.push({ key, pivot, kind: l.kind, wall: l.wall, sign, label, open: false, t: 0, box, swing: (DOOR_SWING[key] ?? 90) * Math.PI / 180,
+                 height: box.max.y - box.min.y, center: mid });
   }
   // door styles: nodes tagged doorstyle "<leaf>:<k>" (lining, leaf, glass, handle of style k)
   house.traverse(o => {
@@ -418,7 +427,7 @@ Promise.all([
     setDoorStyle(leaf, Number(localStorage.getItem(`doorstyle:${leaf}`) ?? st.def), false);
   }
   // the insulation boards on the inside of the garage door go up with it
-  const roll = doors.find(d => d.kind === 'roll');
+  const roll = doors.find(d => d.kind === 'roll' && /front/.test(d.wall));
   if (roll) [...house.children].filter(o => /garage_door_panel/.test(o.name)).forEach(o => roll.pivot.attach(o));
   house.traverse(o => o.isMesh && solids.push(o));
   solids.push(...ground);
