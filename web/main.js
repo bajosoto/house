@@ -11,9 +11,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createViewmodel } from './viewmodel.js?v=ddc16fd';
-import { createParty } from './party.js?v=ddc16fd';
-import { createTouch } from './touch.js?v=ddc16fd';
+import { createViewmodel } from './viewmodel.js?v=0b92e7b';
+import { createParty } from './party.js?v=0b92e7b';
+import { createTouch } from './touch.js?v=0b92e7b';
 
 // phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -246,7 +246,7 @@ composer.addPass(new OutputPass());
 
 applyTime('day');
 
-// ground: grass, pavement and street in front of the terrace
+// ground: grass, driveways and street in front of the terrace
 // a speckled tile (blotches + grain) so large flat areas don't read as plastic
 function noiseTexture(amount, blotch) {
   const n = 256, c = document.createElement('canvas');
@@ -290,8 +290,8 @@ function slab(w, d, color, x, z, y = 0, tex = null, tile = 2) {
 }
 const ground = [
   slab(200, 200, 0x7a9a55, 2.8, -40, -0.06, 'grass', 3),    // grass (lowest, so street and gardens show)
-  slab(60, 3.0, 0xb3b0a8, 2.8, 1.5, 0, 'stone', 1.5),        // pavement
-  slab(60, 7.0, 0x4d4f52, 2.8, 6.5, -0.04, 'asphalt', 2.5),  // street
+  slab(60, 6.0, 0xa8a095, 2.8, 3.0, 0, 'stone', 0.6),        // driveways (brick pavers)
+  slab(60, 7.0, 0x8d8a86, 2.8, 9.5, -0.04, 'stone', 1.2),    // street (also paved)
   slab(60, 8.0, 0x8aa863, 2.8, -14.8, -0.01, 'grass', 3),    // gardens
 ];
 
@@ -314,7 +314,7 @@ const blocker = document.querySelector('#blocker');
 const status = document.querySelector('#status');
 
 const SPAWNS = {
-  1: { b: [2.8, -4.0, 0], yaw: 0, label: 'street' },
+  1: { b: [2.8, -9.0, 0], yaw: 0, label: 'street' },
   2: { b: [4.1, 7.4, 0], yaw: 0.75, label: 'kitchen' },   // clear of the island in every kitchen design
   3: { b: [1.6, 1.4, 2.7], yaw: 0, label: 'living room' },
   4: { b: [3.2, 5.0, 5.4], yaw: Math.PI, label: 'top floor' },

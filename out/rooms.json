@@ -128,6 +128,23 @@
    "sub": []
   },
   {
+   "id": "front",
+   "name": "voortuin",
+   "en": "Driveway",
+   "level": 0,
+   "area_m2": 45.45,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     -0.175,
+     7.4,
+     -6.0,
+     0.0
+    ]
+   ],
+   "sub": []
+  },
+  {
    "id": "tuin",
    "name": "tuin",
    "en": "Patio",
