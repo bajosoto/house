@@ -11,9 +11,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createViewmodel } from './viewmodel.js?v=8bb4b42';
-import { createParty } from './party.js?v=8bb4b42';
-import { createTouch } from './touch.js?v=8bb4b42';
+import { createViewmodel } from './viewmodel.js?v=fb1adaa';
+import { createParty } from './party.js?v=fb1adaa';
+import { createTouch } from './touch.js?v=fb1adaa';
 
 // phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -339,23 +339,30 @@ Promise.all([
   const house = gltf.scene;
   house.traverse(o => {
     if (!o.isMesh) return;
-    const glass = o.material.transparent || o.name.includes('_glass');
+    // glass = a transparent material, or a door pane (<leaf>_glass). Materials are shared by
+    // name across the whole house, so only ever touch the transparent ones: a furniture
+    // piece with "glass" in its name (the drinks cabinet) must not make black_metal, brass
+    // or oak lose depthWrite everywhere (that made every lamp, table and cabinet see-through)
+    const mats = [].concat(o.material);
+    const glass = mats.some(m => m.transparent) || /_glass(_\d+)?$/.test(o.name);
     if (glass) {
       o.userData.glass = true;
-      o.material.depthWrite = false;
-      o.material.envMapIntensity = 1.5;
-      if (!/frosted/.test(o.material.name)) o.material.roughness = 0.05;
-      // clear glass: Blender's pale-blue base at 20-35% opacity lays a lit grey film over
-      // everything behind it (desaturated, "black and white"). Real glass has almost no
-      // diffuse colour: a near-black tint at low opacity lets the colours through and
-      // leaves the env reflections to show the pane
-      const m = o.material;
-      if (/glass|acrylic/.test(m.name) && !/frosted/.test(m.name) && m.opacity <= 0.4) {
-        m.color.setRGB(0.02, 0.035, 0.04);
-        m.opacity = 0.15;
+      for (const m of mats) {
+        if (!m.transparent) continue;
+        m.depthWrite = false;
+        m.envMapIntensity = 1.5;
+        if (!/frosted/.test(m.name)) m.roughness = 0.05;
+        // clear glass: Blender's pale-blue base at 20-35% opacity lays a lit grey film over
+        // everything behind it (desaturated, "black and white"). Real glass has almost no
+        // diffuse colour: a near-black tint at low opacity lets the colours through and
+        // leaves the env reflections to show the pane
+        if (/glass|acrylic/.test(m.name) && !/frosted/.test(m.name) && m.opacity <= 0.4) {
+          m.color.setRGB(0.02, 0.035, 0.04);
+          m.opacity = 0.15;
+        }
       }
     }
-    o.material.side = THREE.DoubleSide;   // walls are cut open in places; also lets rays hit from inside
+    for (const m of mats) m.side = THREE.DoubleSide;   // walls are cut open in places; also lets rays hit from inside
     o.castShadow = !glass;
     o.receiveShadow = true;
   });
