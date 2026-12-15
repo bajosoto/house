@@ -11,9 +11,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createViewmodel } from './viewmodel.js?v=53bff8c';
-import { createParty } from './party.js?v=53bff8c';
-import { createTouch } from './touch.js?v=53bff8c';
+import { createViewmodel } from './viewmodel.js?v=8bb4b42';
+import { createParty } from './party.js?v=8bb4b42';
+import { createTouch } from './touch.js?v=8bb4b42';
 
 // phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -316,7 +316,7 @@ const status = document.querySelector('#status');
 const SPAWNS = {
   1: { b: [2.8, -9.0, 0], yaw: 0, label: 'street' },
   2: { b: [4.1, 7.4, 0], yaw: 0.75, label: 'kitchen' },   // clear of the island in every kitchen design
-  3: { b: [1.6, 1.4, 2.7], yaw: 0, label: 'living room' },
+  3: { b: [3.0, 3.5, 2.7], yaw: Math.PI, label: 'living room' },   // clear floor in every living room design
   4: { b: [3.2, 5.0, 5.4], yaw: Math.PI, label: 'top floor' },
   5: { b: [2.8, 2.0, 8.05], yaw: 0, label: 'roof' },
   6: { b: [4.1, 11.6, 0], yaw: 0.45, label: 'patio' },   // out of the garden doors, clear in every design
