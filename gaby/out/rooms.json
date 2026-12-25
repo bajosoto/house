@@ -1,0 +1,393 @@
+{
+ "levels": {
+  "0": 0.0,
+  "1": 2.7,
+  "2": 5.4,
+  "3": 8.05
+ },
+ "footprint": [
+  0,
+  5.65,
+  0,
+  10.8
+ ],
+ "rooms": [
+  {
+   "id": "A.0.1",
+   "name": "entree",
+   "en": "Entrance hall",
+   "level": 0,
+   "area_m2": 7.44,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     3.555,
+     5.65,
+     0.84,
+     6.72
+    ]
+   ],
+   "sub": [
+    [
+     4.6,
+     5.65,
+     2.07,
+     6.72
+    ]
+   ]
+  },
+  {
+   "id": "A.0.2",
+   "name": "meterkast",
+   "en": "Meter cupboard",
+   "level": 0,
+   "area_m2": 0.28,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     4.7,
+     5.65,
+     2.17,
+     2.46
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "A.0.3",
+   "name": "wc",
+   "en": "Toilet",
+   "level": 0,
+   "area_m2": 1.34,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     4.7,
+     5.65,
+     2.56,
+     3.97
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "A.0.4",
+   "name": "garage",
+   "en": "Garage",
+   "level": 0,
+   "area_m2": 19.67,
+   "area_drawing_m2": 19.66,
+   "add": [
+    [
+     0.085,
+     3.363,
+     0.155,
+     6.155
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "A.0.5",
+   "name": "woonkeuken",
+   "en": "Kitchen",
+   "level": 0,
+   "area_m2": 22.06,
+   "area_drawing_m2": 22.09,
+   "add": [
+    [
+     0.0,
+     5.65,
+     6.82,
+     10.46
+    ],
+    [
+     0.0,
+     3.363,
+     6.375,
+     6.82
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "A.0.6",
+   "name": "kast",
+   "en": "Closet",
+   "level": 0,
+   "area_m2": 1.22,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     4.7,
+     5.65,
+     5.44,
+     6.72
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "front",
+   "name": "voortuin",
+   "en": "Driveway",
+   "level": 0,
+   "area_m2": 45.45,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     -0.175,
+     7.4,
+     -6.0,
+     0.0
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "tuin",
+   "name": "tuin",
+   "en": "Patio",
+   "level": 0,
+   "area_m2": 32.56,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     -0.155,
+     5.805,
+     10.8,
+     16.3
+    ]
+   ],
+   "sub": [
+    [
+     -0.155,
+     -0.07,
+     10.8,
+     12.1
+    ],
+    [
+     5.72,
+     5.805,
+     10.8,
+     12.1
+    ]
+   ]
+  },
+  {
+   "id": "A.1.1",
+   "name": "overloop",
+   "en": "Landing",
+   "level": 1,
+   "area_m2": 2.86,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     3.62,
+     5.65,
+     4.07,
+     6.72
+    ]
+   ],
+   "sub": [
+    [
+     4.7,
+     5.65,
+     4.07,
+     6.72
+    ]
+   ]
+  },
+  {
+   "id": "A.1.2",
+   "name": "woonkamer",
+   "en": "Living room",
+   "level": 1,
+   "area_m2": 46.68,
+   "area_drawing_m2": 46.46,
+   "add": [
+    [
+     0.0,
+     5.65,
+     0.34,
+     10.46
+    ]
+   ],
+   "sub": [
+    [
+     3.52,
+     5.65,
+     3.97,
+     6.82
+    ],
+    [
+     0.99,
+     5.65,
+     9.55,
+     10.46
+    ],
+    [
+     0.0,
+     0.236,
+     9.655,
+     10.46
+    ]
+   ]
+  },
+  {
+   "id": "A.2.1",
+   "name": "overloop",
+   "en": "Landing",
+   "level": 2,
+   "area_m2": 5.98,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     2.0,
+     4.6,
+     4.42,
+     6.72
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "A.2.2",
+   "name": "slaapkamer",
+   "en": "Small bedroom",
+   "level": 2,
+   "area_m2": 7.35,
+   "area_drawing_m2": 7.59,
+   "add": [
+    [
+     3.36,
+     5.65,
+     6.82,
+     10.03
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "A.2.3",
+   "name": "slaapkamer",
+   "en": "TV and gym room",
+   "level": 2,
+   "area_m2": 10.38,
+   "area_drawing_m2": 10.44,
+   "add": [
+    [
+     0.0,
+     3.26,
+     6.82,
+     10.03
+    ]
+   ],
+   "sub": [
+    [
+     0.0,
+     0.28,
+     9.715,
+     10.03
+    ]
+   ]
+  },
+  {
+   "id": "A.2.4",
+   "name": "bergruimte",
+   "en": "Utility room",
+   "level": 2,
+   "area_m2": 4.37,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     0.0,
+     1.9,
+     4.42,
+     6.72
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "A.2.5",
+   "name": "slaapkamer",
+   "en": "Bedroom",
+   "level": 2,
+   "area_m2": 12.43,
+   "area_drawing_m2": 12.4,
+   "add": [
+    [
+     0.0,
+     3.5,
+     0.77,
+     4.32
+    ]
+   ],
+   "sub": []
+  },
+  {
+   "id": "A.2.6",
+   "name": "badkamer",
+   "en": "Bathroom",
+   "level": 2,
+   "area_m2": 6.95,
+   "area_drawing_m2": null,
+   "add": [
+    [
+     3.6,
+     5.65,
+     0.77,
+     4.32
+    ]
+   ],
+   "sub": [
+    [
+     4.7,
+     5.65,
+     3.97,
+     4.32
+    ]
+   ]
+  }
+ ],
+ "variants": {
+  "garden": {
+   "rooms": [
+    "tuin"
+   ],
+   "names": [
+    "Current",
+    "Glass veranda",
+    "Garden pavilion",
+    "Gravel + pergola"
+   ]
+  },
+  "kitchen": {
+   "rooms": [
+    "A.0.5"
+   ],
+   "names": [
+    "Current",
+    "Option 1 \u00b7 NICKEBO anthracite + walnut",
+    "Option 2 \u00b7 UPPL\u00d6V anthracite + marble",
+    "Option 3 \u00b7 Warm oak, handleless (Hornbach)",
+    "Option 4 \u00b7 Black + wood bar (Hornbach)",
+    "Option 5 \u00b7 Millie: greige, walnut + stone (Hornbach)",
+    "Option 6 \u00b7 U-shape + peninsula: taupe + oak (Hornbach)"
+   ]
+  },
+  "living": {
+   "rooms": [
+    "A.1.2"
+   ],
+   "names": [
+    "Current",
+    "Option 1 \u00b7 Japandi cine wall",
+    "Option 2 \u00b7 Walnut + olive, TV closer",
+    "Option 3 \u00b7 Ink-blue library den",
+    "Option 4 \u00b7 Casa Mexicana"
+   ]
+  }
+ }
+}
