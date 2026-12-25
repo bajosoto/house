@@ -352,17 +352,6 @@
   }
  ],
  "variants": {
-  "garden": {
-   "rooms": [
-    "tuin"
-   ],
-   "names": [
-    "Current",
-    "Glass veranda",
-    "Garden pavilion",
-    "Gravel + pergola"
-   ]
-  },
   "kitchen": {
    "rooms": [
     "A.0.5"
@@ -374,7 +363,19 @@
     "Option 3 \u00b7 Warm oak, handleless (Hornbach)",
     "Option 4 \u00b7 Black + wood bar (Hornbach)",
     "Option 5 \u00b7 Millie: greige, walnut + stone (Hornbach)",
-    "Option 6 \u00b7 U-shape + peninsula: taupe + oak (Hornbach)"
+    "Option 6 \u00b7 U-shape + peninsula: taupe + oak (Hornbach)",
+    "Gaby 1 \u00b7 Bronze + black island (Keukenloods)"
+   ]
+  },
+  "garden": {
+   "rooms": [
+    "tuin"
+   ],
+   "names": [
+    "Current",
+    "Glass veranda",
+    "Garden pavilion",
+    "Gravel + pergola"
    ]
   },
   "living": {
