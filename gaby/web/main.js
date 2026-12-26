@@ -11,9 +11,9 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { createViewmodel } from './viewmodel.js?v=05266c2';
-import { createParty } from './party.js?v=05266c2';
-import { createTouch } from './touch.js?v=05266c2';
+import { createViewmodel } from './viewmodel.js?v=63b8216';
+import { createParty } from './party.js?v=63b8216';
+import { createTouch } from './touch.js?v=63b8216';
 
 // phones and tablets (or ?touch): on-screen sticks and buttons, lighter rendering
 const TOUCH = matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('touch');
@@ -557,10 +557,10 @@ controls.addEventListener('unlock', () => (blocker.style.display = 'flex'));
 // one key press, from the keyboard or a touch button (key = e.key, for the teleport digits)
 function pressKey(code, key = '', shiftKey = false) {
   keys.add(code);
-  const digit = code.match(/^Digit([1-9])$/);
+  const digit = code.match(/^Digit([0-9])$/);
   if (digit && shiftKey) {
     const g = variantGroupHere();
-    if (g) setVariant(g, Number(digit[1]) - 1);
+    if (g) setVariant(g, (Number(digit[1]) + 9) % 10);   // 0 = the tenth
   } else if (SPAWNS[key]) teleport(Number(key));
   if (code === 'KeyF') { fly = !fly; vel.set(0, 0, 0); }
   if (code === 'Space' && !fly && grounded) { vel.y = JUMP; grounded = false; }
@@ -824,7 +824,7 @@ function designHud() {
   if (touch) return `<div class="sub dname">${names[design[g]] ?? ''}</div><div class="designs">` +
     names.map((n, i) => `<div class="opt${i === design[g] ? ' on' : ''}" data-design="${i}">${i || 'Now'}</div>`).join('') + '</div>';
   const items = names.map((n, i) =>
-    `<div class="opt${i === design[g] ? ' on' : ''}"><kbd>Shift</kbd>+<kbd>${i + 1}</kbd> ${n}</div>`);
+    `<div class="opt${i === design[g] ? ' on' : ''}"><kbd>Shift</kbd>+<kbd>${(i + 1) % 10}</kbd> ${n}</div>`);
   return `<div class="designs">${items.join('')}</div>`;
 }
 
